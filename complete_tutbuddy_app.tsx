@@ -2205,7 +2205,7 @@ function ChatScreen({ userProfile, contacts, messages, onPreviewFile, showToast 
           (m.senderId === userProfile.uid && m.receiverId === selectedContact.uid) ||
           (m.senderId === selectedContact.uid && m.receiverId === userProfile.uid)
       )
-      .sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+      .sort((a, b) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime());
   }, [messages, selectedContact, userProfile.uid]);
 
   useEffect(() => {
@@ -2377,7 +2377,8 @@ function ChatScreen({ userProfile, contacts, messages, onPreviewFile, showToast 
         {threadMessages.map((msg) => {
           const isMine = msg.senderId === userProfile.uid;
           const reactionEntries = Object.entries(msg.reactions || {}).filter(
-            ([, arr]) => Array.isArray(arr) && arr.length > 0
+            (entry): entry is [string, unknown[]] =>
+              Array.isArray(entry[1]) && entry[1].length > 0
           );
 
           return (
@@ -2989,7 +2990,7 @@ export function App() {
         if (userProfile.role === 'student' && n.grade) return n.grade === userProfile.grade;
         return true;
       })
-      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
   }, [notifications, userProfile]);
 
   const unreadCount = useMemo(
